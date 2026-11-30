@@ -16,6 +16,7 @@ import { apiErrorMessage } from '@/lib/form-errors';
 import { formatDate, formatINR } from '@/lib/format';
 import type { Bill, Occurrence } from '@/types/api';
 import { useOccurrences, useUnpayOccurrence } from '../api';
+import { billsSummary } from '../summary';
 import { BillForm } from './bill-form';
 import { BillList, canPay, type Viewer } from './bill-list';
 import { ManageBills } from './manage-bills';
@@ -27,19 +28,6 @@ type Panel = { mode: 'occurrence'; id: string } | { mode: 'create' } | { mode: '
 /** Overdue (any age) plus everything due from the 1st of this month to 60 days ahead. */
 function dueListQuery() {
   return { from: `${currentMonthIST()}-01`, to: addDays(todayIST(), 60), includeOverdue: true };
-}
-
-/** "₹4,200 still due this month · 1 overdue", added up in paise so it never drifts. */
-function summary(items: Occurrence[]) {
-  const month = currentMonthIST();
-  const unpaid = items.filter((o) => o.status === 'UNPAID');
-  const dueThisMonth = unpaid
-    .filter((o) => o.dueDate.startsWith(month))
-    .reduce((paise, o) => paise + Math.round(Number(o.amountDue) * 100), 0);
-  const overdue = unpaid.filter((o) => o.displayStatus === 'OVERDUE').length;
-  const parts = [dueThisMonth > 0 ? `${formatINR(dueThisMonth / 100)} still due this month` : 'Nothing left to pay this month'];
-  if (overdue > 0) parts.push(`${overdue} overdue`);
-  return parts.join(' · ');
 }
 
 export function BillsView() {
@@ -69,7 +57,7 @@ export function BillsView() {
     <>
       <PageHeader
         title="Bills"
-        description={occurrences ? summary(occurrences) : undefined}
+        description={occurrences ? billsSummary(occurrences, currentMonthIST()) : undefined}
         actions={
           viewer?.isHead && (
             <>
