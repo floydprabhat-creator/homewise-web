@@ -17,6 +17,7 @@ import { BUCKETS, BUCKET_INFO } from '@/types/constants';
 import { useBudgetAdvice } from '../api';
 import { checkAmount, normalizeAmount } from '../schemas';
 import { SplitBar } from './split-bar';
+import { cleanAmountInput } from '@/lib/amount-input';
 
 type Answers = BudgetAdviceRequest['answers'];
 type Question =
@@ -280,7 +281,7 @@ export function BudgetAssistant({ open, onClose, onApply }: BudgetAssistantProps
                 value={amount}
                 autoFocus
                 onChange={(e) => {
-                  setAmount(e.target.value);
+                  setAmount(cleanAmountInput(e.target.value));
                   setAmountError(undefined);
                 }}
               />

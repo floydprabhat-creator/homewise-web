@@ -22,6 +22,7 @@ import { MAX_FILES_PER_ENTRY } from '@/types/constants';
 import { useCreateSpending, useUpdateSpending } from '../api';
 import { spendingFormSchema, type SpendingFormInput, type SpendingFormValues } from '../schemas';
 import { moneyText } from '@/lib/money';
+import { amountField } from '@/lib/amount-input';
 
 type SpendingFormProps = {
   /** Omit to add a new entry. */
@@ -99,7 +100,7 @@ export function SpendingForm({ entry, onSaved, onCancel }: SpendingFormProps) {
 
         <Field id="spending-amount" label="Amount" error={errors.amount?.message}>
           {(control) => (
-            <AffixInput {...control} prefix="₹" emphasis inputMode="decimal" placeholder="0" autoFocus={!entry} {...register('amount')} />
+            <AffixInput {...control} prefix="₹" emphasis inputMode="decimal" placeholder="0" autoFocus={!entry} {...amountField(register('amount'))} />
           )}
         </Field>
 

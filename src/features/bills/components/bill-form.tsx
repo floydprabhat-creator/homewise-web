@@ -19,6 +19,7 @@ import { FREQUENCIES, FREQUENCY_LABELS } from '@/types/constants';
 import { useCreateBill, useUpdateBill } from '../api';
 import { billFormSchema, type BillFormInput, type BillFormValues } from '../schemas';
 import { moneyText } from '@/lib/money';
+import { amountField } from '@/lib/amount-input';
 
 const FIELDS = [
   'name',
@@ -129,7 +130,7 @@ export function BillForm({ bill, members, onSaved, onCancel }: BillFormProps) {
         </Field>
         <Field id="bill-amount" label={amountType === 'VARIABLE' ? 'Estimate' : 'Amount'}
           hint={amountType === 'VARIABLE' ? 'Enter the actual amount each time' : undefined} error={errors.amount?.message}>
-          {(fieldControl) => <AffixInput {...fieldControl} prefix="₹" inputMode="decimal" placeholder="0" {...register('amount')} />}
+          {(fieldControl) => <AffixInput {...fieldControl} prefix="₹" inputMode="decimal" placeholder="0" {...amountField(register('amount'))} />}
         </Field>
       </div>
 
