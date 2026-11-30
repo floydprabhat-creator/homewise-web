@@ -37,6 +37,7 @@ function useInvalidateSpending() {
     queryClient.invalidateQueries({ queryKey: queryKeys.spendingAll });
     queryClient.invalidateQueries({ queryKey: ['budget'] });
     queryClient.invalidateQueries({ queryKey: queryKeys.dashboard });
+    queryClient.invalidateQueries({ queryKey: queryKeys.reports });
   };
 }
 

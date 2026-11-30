@@ -18,5 +18,7 @@ export const queryKeys = {
   notifications: ['notifications'] as const,
   dashboard: ['dashboard'] as const,
   dashboardMonth: (month: string) => ['dashboard', month] as const,
+  reports: ['reports'] as const,
+  spendingReport: (from: string, to: string) => ['reports', 'spending', from, to] as const,
   scanStatus: ['scan', 'status'] as const,
 };
