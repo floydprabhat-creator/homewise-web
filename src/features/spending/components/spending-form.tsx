@@ -102,26 +102,29 @@ export function SpendingForm({ entry, onSaved, onCancel }: SpendingFormProps) {
           )}
         </Field>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field id="spending-category" label="Category" error={errors.categoryId?.message}>
-            {(control) => (
-              <CategoryPicker
-                {...control}
-                categories={categories}
-                current={entry?.category}
-                {...register('categoryId')}
-              />
-            )}
-          </Field>
-          <FormField
-            id="spending-date"
-            label="Date"
-            type="date"
-            min={earliestEntryDate()}
-            max={todayIST()}
-            error={errors.date?.message}
-            {...register('date')}
-          />
+        {/* Two columns only when the form itself is wide: it also sits in a ~350px side panel on desktop. */}
+        <div className="@container">
+          <div className="grid gap-3 @md:grid-cols-2">
+            <Field id="spending-category" label="Category" error={errors.categoryId?.message}>
+              {(control) => (
+                <CategoryPicker
+                  {...control}
+                  categories={categories}
+                  current={entry?.category}
+                  {...register('categoryId')}
+                />
+              )}
+            </Field>
+            <FormField
+              id="spending-date"
+              label="Date"
+              type="date"
+              min={earliestEntryDate()}
+              max={todayIST()}
+              error={errors.date?.message}
+              {...register('date')}
+            />
+          </div>
         </div>
 
         {!entry && categoryId && <UnpaidBillNote categoryId={categoryId} date={date || todayIST()} onPay={setPayingBill} />}

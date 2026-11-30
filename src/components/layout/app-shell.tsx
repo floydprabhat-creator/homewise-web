@@ -36,14 +36,16 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <header className="sticky top-0 z-20 bg-sidebar lg:hidden">
-        <div className="flex h-16 items-center justify-between px-4">
+        {/* Below 360px the controls shrink, and below 320px only the logo mark stays, so nothing overflows (down to ~280px). */}
+        <div className="flex h-16 items-center justify-between px-4 max-[359px]:px-3">
           <Logo inverse />
-          <div className="flex items-center gap-1">
-            <Bell placement="screen" />
-            <ThemeToggle inverse />
+          <div className="flex items-center gap-1 max-[359px]:gap-0.5">
+            <Bell placement="screen" buttonClassName="max-[359px]:size-9" />
+            <ThemeToggle inverse className="max-[359px]:size-9" />
             <Button
               variant="inverse"
               size="icon"
+              className="max-[359px]:size-9"
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"

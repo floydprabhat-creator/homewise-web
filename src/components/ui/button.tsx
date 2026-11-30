@@ -6,7 +6,8 @@ const variants = {
   primary: 'bg-primary text-primary-foreground hover:bg-primary-hover disabled:bg-disabled disabled:text-disabled-foreground',
   outline:
     'border-[1.5px] border-accent bg-card text-accent hover:bg-primary-subtle disabled:border-border disabled:text-disabled-foreground',
-  secondary: 'border-[1.5px] border-border bg-card text-foreground hover:bg-neutral disabled:text-disabled-foreground',
+  secondary:
+    'border-[1.5px] border-border bg-card text-foreground hover:bg-neutral disabled:bg-disabled disabled:text-disabled-foreground disabled:hover:bg-disabled',
   ghost: 'text-accent hover:bg-primary-subtle disabled:text-disabled-foreground',
   danger:
     'bg-danger text-danger-foreground hover:brightness-95 disabled:bg-disabled disabled:text-disabled-foreground',
