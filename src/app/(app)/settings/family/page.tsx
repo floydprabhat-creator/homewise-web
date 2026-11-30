@@ -35,7 +35,8 @@ export default function FamilyPage() {
         </div>
       ) : (
         // Two columns on wide screens: who is in the family on the left, adding people on the right.
-        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
+        // grid-cols-1 (a 0-minimum column) keeps the cards from forcing the page wider than a narrow phone.
+        <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
           <div className="flex min-w-0 flex-col gap-6">
             <HouseholdCard household={household.data.household} canEdit={isHead} />
             <MembersList members={household.data.members} userId={session.user.id} canRemove={isHead} />
