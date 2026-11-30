@@ -7,7 +7,7 @@ const occ = (over: Partial<Occurrence>) => ({ status: 'UNPAID', amountDue: '0', 
 describe('billsSummary', () => {
   it('adds up what is still due this month', () => {
     const items = [occ({ amountDue: '1500.50' }), occ({ amountDue: '2699.50', dueDate: '2026-11-28' })];
-    expect(billsSummary(items, '2026-11')).toBe('₹4,200 still due this month');
+    expect(billsSummary(items, '2026-11')).toBe('₹4,200.00 still due this month');
   });
 
   it('ignores paid bills', () => {
@@ -26,6 +26,6 @@ describe('billsSummary', () => {
 
   it('adds the overdue count last', () => {
     const items = [occ({ amountDue: '100' }), occ({ dueDate: '2026-10-05', displayStatus: 'OVERDUE' }), occ({ dueDate: '2026-12-01', displayStatus: 'DUE_SOON' })];
-    expect(billsSummary(items, '2026-11')).toBe('₹100 still due this month · 1 bill due soon · 1 overdue');
+    expect(billsSummary(items, '2026-11')).toBe('₹100.00 still due this month · 1 bill due soon · 1 overdue');
   });
 });

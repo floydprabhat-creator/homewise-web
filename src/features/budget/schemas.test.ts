@@ -33,12 +33,12 @@ describe('checkAmount (monthly budget)', () => {
 });
 
 describe('formatAmountInput', () => {
-  it('groups in the Indian style and keeps paise only when there are some (BUG-033)', () => {
-    expect(formatAmountInput('150000')).toBe('1,50,000');
+  it('groups in the Indian style and always shows two decimals (BUG-033)', () => {
+    expect(formatAmountInput('150000')).toBe('1,50,000.00');
     expect(formatAmountInput('100000.50')).toBe('1,00,000.50');
     expect(formatAmountInput('1250.5')).toBe('1,250.50');
-    expect(formatAmountInput('100.00')).toBe('100');
-    expect(formatAmountInput(9999999999)).toBe('9,99,99,99,999');
+    expect(formatAmountInput('100.00')).toBe('100.00');
+    expect(formatAmountInput(9999999999)).toBe('9,99,99,99,999.00');
   });
 
   it('round-trips through normalizeAmount and checkAmount', () => {

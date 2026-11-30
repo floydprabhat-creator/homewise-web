@@ -18,6 +18,7 @@ import type { FailedFile, Occurrence } from '@/types/api';
 import { BUCKET_INFO } from '@/types/constants';
 import { usePayOccurrence } from '../api';
 import { payFormSchema, type PayFormInput, type PayFormValues } from '../schemas';
+import { moneyText } from '@/lib/money';
 
 const FIELDS = ['paidAmount', 'paidAt'] as const;
 
@@ -42,7 +43,7 @@ export function PayForm({ occurrence, onPaid, onCancel }: PayFormProps) {
     formState: { errors },
   } = useForm<PayFormInput, unknown, PayFormValues>({
     resolver: zodResolver(payFormSchema),
-    defaultValues: { paidAmount: String(Number(occurrence.amountDue)), paidAt: todayIST() },
+    defaultValues: { paidAmount: moneyText(occurrence.amountDue), paidAt: todayIST() },
   });
   const [typed, paidAt] = useWatch({ control, name: ['paidAmount', 'paidAt'] });
   const amount = Number(String(typed).replace(/,/g, ''));

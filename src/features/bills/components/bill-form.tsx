@@ -18,6 +18,7 @@ import type { Bill, Member, ScannedBill } from '@/types/api';
 import { FREQUENCIES, FREQUENCY_LABELS } from '@/types/constants';
 import { useCreateBill, useUpdateBill } from '../api';
 import { billFormSchema, type BillFormInput, type BillFormValues } from '../schemas';
+import { moneyText } from '@/lib/money';
 
 const FIELDS = [
   'name',
@@ -59,7 +60,7 @@ export function BillForm({ bill, members, onSaved, onCancel }: BillFormProps) {
           name: bill.name,
           categoryId: bill.category.id,
           amountType: bill.amountType,
-          amount: String(Number(bill.amount)),
+          amount: moneyText(bill.amount),
           frequency: bill.frequency,
           firstDueDate: bill.firstDueDate,
           remindDaysBefore: bill.remindDaysBefore,

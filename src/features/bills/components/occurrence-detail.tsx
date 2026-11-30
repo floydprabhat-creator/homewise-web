@@ -20,6 +20,7 @@ import { payerName } from '../payer';
 import { canPay, type Viewer } from './bill-list';
 import { PayForm } from './pay-dialog';
 import { StatusBadge } from './status-badge';
+import { moneyText } from '@/lib/money';
 
 type OccurrenceDetailProps = {
   occurrence: Occurrence;
@@ -178,7 +179,7 @@ function Responsible({ occurrence: o, viewer, members, editable }: ResponsiblePr
 function AmountDue({ occurrence: o }: { occurrence: Occurrence }) {
   const update = useUpdateOccurrence();
   const [editing, setEditing] = useState(false);
-  const [value, setValue] = useState(String(Number(o.amountDue)));
+  const [value, setValue] = useState(moneyText(o.amountDue));
 
   if (!editing) {
     return (

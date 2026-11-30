@@ -1,2 +1,4 @@
-/** ₹350, ₹1.1k, ₹1.4k: one decimal below ₹10k so neighbouring ticks never read the same. */
-export const axisLabel = (v: number) => (v >= 1000 ? `₹${+(v / 1000).toFixed(v < 10_000 ? 1 : 0)}k` : `₹${v}`);
+import { formatINR } from '@/lib/format';
+
+/** Axis tick: the full amount with two decimals (₹1,400.00), never shortened to ₹1.4k. */
+export const axisLabel = (v: number) => formatINR(v);

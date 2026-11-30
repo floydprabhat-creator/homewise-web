@@ -1,5 +1,6 @@
 import type { ProgressTone } from '@/components/ui/progress-bar';
-import { formatINR } from '@/lib/format';
+import { formatPaise } from '@/lib/format';
+import { toPaise } from '@/lib/money';
 import type { BucketState, BudgetUsage } from '@/types/api';
 import { BUCKET_INFO, type Bucket } from '@/types/constants';
 
@@ -21,14 +22,12 @@ export function bucketTone(b: Pick<BucketUsage, 'bucket' | 'state'>): ProgressTo
   return b.bucket === 'LIFESTYLE' ? 'lifestyle' : 'primary';
 }
 
-const toPaise = (v: string | number) => Math.round(Number(v) * 100);
-
-/** "62% of quota used · ₹11,400 left", or "Over by ₹1,200" when the quota is used up. */
+/** "62% of quota used · ₹11,400.00 left", or "Over by ₹1,200.00" when the quota is used up. */
 export function quotaLine(b: BucketUsage) {
   const left = toPaise(b.limit) - toPaise(b.spent);
-  if (left < 0) return `Over by ${formatINR(-left / 100)}`;
-  if (b.percentOfQuota === null) return `${formatINR(b.spent)} spent`;
-  return `${Math.round(b.percentOfQuota)}% of quota used · ${formatINR(left / 100)} left`;
+  if (left < 0) return `Over by ${formatPaise(-left)}`;
+  if (b.percentOfQuota === null) return `${formatPaise(toPaise(b.spent))} spent`;
+  return `${Math.round(b.percentOfQuota)}% of quota used · ${formatPaise(left)} left`;
 }
 
 /**
@@ -40,11 +39,11 @@ export function previewBucket(usage: BudgetUsage | undefined, bucket: Bucket, ad
   const b = usage?.buckets.find((x) => x.bucket === bucket);
   if (!usage?.totalBudget || !b || !(added > 0)) return null;
 
-  const spent = toPaise(b.spent) - Math.round(removed * 100) + Math.round(added * 100);
+  const spent = toPaise(b.spent) - toPaise(removed) + toPaise(added);
   const limit = toPaise(b.limit);
   const name = BUCKET_INFO[bucket].label;
 
-  if (limit === 0) return { text: `${name} has no share this month, so this puts it over by ${formatINR(spent / 100)}.`, state: 'EXCEEDED' as const };
+  if (limit === 0) return { text: `${name} has no share this month, so this puts it over by ${formatPaise(spent)}.`, state: 'EXCEEDED' as const };
   const percent = Math.round((spent * 1000) / limit) / 10;
   if (bucket === 'SAVINGS') {
     return { text: `This brings Savings to ${Math.floor(percent)}% of its share.`, state: percent >= 100 ? ('TARGET_REACHED' as const) : ('OK' as const) };
@@ -54,7 +53,7 @@ export function previewBucket(usage: BudgetUsage | undefined, bucket: Bucket, ad
   return {
     text:
       over > 0
-        ? `This brings ${name} to ${Math.floor(percent)}% of its quota, over by ${formatINR(over / 100)}.`
+        ? `This brings ${name} to ${Math.floor(percent)}% of its quota, over by ${formatPaise(over)}.`
         : `This brings ${name} to ${Math.floor(percent)}% of its quota.`,
     state,
   };
@@ -69,12 +68,12 @@ export function activeWarnings(usage: BudgetUsage) {
     const left = toPaise(b.limit) - toPaise(b.spent);
     warnings.push(
       b.state === 'EXCEEDED'
-        ? { scope: b.bucket, state: 'EXCEEDED', text: `${name} is over its quota.`, detail: `Over by ${formatINR(-left / 100)}.` }
+        ? { scope: b.bucket, state: 'EXCEEDED', text: `${name} is over its quota.`, detail: `Over by ${formatPaise(-left)}.` }
         : {
             scope: b.bucket,
             state: 'WARNING',
             text: `${name} is at ${Math.floor(b.percentOfQuota ?? 0)}% of its quota.`,
-            detail: `${formatINR(left / 100)} left.`,
+            detail: `${formatPaise(left)} left.`,
           },
     );
   }
@@ -82,12 +81,12 @@ export function activeWarnings(usage: BudgetUsage) {
     const left = toPaise(usage.remaining);
     warnings.push(
       usage.state === 'EXCEEDED'
-        ? { scope: 'OVERALL', state: 'EXCEEDED', text: 'Over budget this month.', detail: `Over by ${formatINR(-left / 100)}.` }
+        ? { scope: 'OVERALL', state: 'EXCEEDED', text: 'Over budget this month.', detail: `Over by ${formatPaise(-left)}.` }
         : {
             scope: 'OVERALL',
             state: 'WARNING',
             text: `${Math.floor(usage.percentUsed ?? 0)}% of the budget used.`,
-            detail: `${formatINR(left / 100)} left.`,
+            detail: `${formatPaise(left)} left.`,
           },
     );
   }

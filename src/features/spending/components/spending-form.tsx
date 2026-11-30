@@ -21,6 +21,7 @@ import type { FailedFile, Occurrence, ScannedBill, SpendingEntryDetail } from '@
 import { MAX_FILES_PER_ENTRY } from '@/types/constants';
 import { useCreateSpending, useUpdateSpending } from '../api';
 import { spendingFormSchema, type SpendingFormInput, type SpendingFormValues } from '../schemas';
+import { moneyText } from '@/lib/money';
 
 type SpendingFormProps = {
   /** Omit to add a new entry. */
@@ -50,7 +51,7 @@ export function SpendingForm({ entry, onSaved, onCancel }: SpendingFormProps) {
   } = useForm<SpendingFormInput, unknown, SpendingFormValues>({
     resolver: zodResolver(spendingFormSchema),
     defaultValues: entry
-      ? { amount: String(Number(entry.amount)), categoryId: entry.category.id, date: entry.date, note: entry.note ?? '' }
+      ? { amount: moneyText(entry.amount), categoryId: entry.category.id, date: entry.date, note: entry.note ?? '' }
       : { amount: '', categoryId: '', date: todayIST(), note: '' },
   });
 

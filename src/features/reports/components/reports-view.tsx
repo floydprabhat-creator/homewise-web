@@ -10,7 +10,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs } from '@/components/ui/tabs';
 import { addMonths, currentMonthIST } from '@/lib/dates';
 import { apiErrorMessage } from '@/lib/form-errors';
-import { formatINR, formatMonth } from '@/lib/format';
+import { formatMonth, formatPaise } from '@/lib/format';
+import { toPaise } from '@/lib/money';
 import { useSpendingReport } from '../api';
 import { MonthlyBar } from './monthly-bar';
 import { SpendingPie, type Slice } from './spending-pie';
@@ -43,7 +44,7 @@ export function ReportsView() {
   const { data, error, isFetching } = useSpendingReport(from, to);
   const setRange = (value: string) => router.replace(value === DEFAULT_RANGE ? pathname : `${pathname}?months=${value}`, { scroll: false });
 
-  const total = data ? data.byMember.reduce((sum, m) => sum + Number(m.spent), 0) : 0;
+  const total = data ? data.byMember.reduce((sum, m) => sum + toPaise(m.spent), 0) : 0; // paise
   const members = data?.byMember.map((m) => ({ label: m.isFormerMember ? `${m.name} (former member)` : m.name, value: Number(m.spent) })) ?? [];
   const categories = withOther(data?.byCategory.map((c) => ({ label: c.name, value: Number(c.spent) })) ?? []);
 
@@ -51,7 +52,7 @@ export function ReportsView() {
     <>
       <PageHeader
         title="Reports"
-        description={`${formatMonth(from)} to ${formatMonth(to)}${data ? ` · ${formatINR(total)} spent` : ''}`}
+        description={`${formatMonth(from)} to ${formatMonth(to)}${data ? ` · ${formatPaise(total)} spent` : ''}`}
         actions={<Tabs label="Report range" tabs={RANGES} value={months} onChange={setRange} />}
       />
 
