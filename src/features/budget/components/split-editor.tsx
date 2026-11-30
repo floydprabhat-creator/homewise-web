@@ -5,7 +5,8 @@ import { AffixInput } from '@/components/ui/affix-input';
 import { Alert } from '@/components/ui/alert';
 import { FieldError } from '@/components/ui/field-error';
 import { cn } from '@/lib/cn';
-import { formatINR, shareOf } from '@/lib/format';
+import { formatINR, formatPaise } from '@/lib/format';
+import { allocatePaise, sharePaise, toPaise } from '@/lib/money';
 import { BUCKETS, BUCKET_INFO, type Bucket } from '@/types/constants';
 import { allocationsToNumbers, type SplitCheck, type SplitDraft } from '../schemas';
 import { SplitBar } from './split-bar';
@@ -25,6 +26,9 @@ const percentInput = (v: string) => /^\d{0,3}(\.\d{0,2})?$/.test(v);
 export function SplitEditor({ totalAmount, draft, check, onChange }: SplitEditorProps) {
   const readOnly = !onChange;
   const percents = allocationsToNumbers(draft.allocations);
+  // The three amounts are split together so they add up to the total to the paisa, matching the API's limits.
+  const totalPaise = Number.isFinite(toPaise(totalAmount)) ? toPaise(totalAmount) : 0;
+  const bucketPaise = allocatePaise(totalPaise, BUCKETS.map((b) => Math.round(percents[b] * 100)));
 
   const setBucket = (bucket: Bucket, value: string) => {
     if (percentInput(value)) onChange?.({ ...draft, allocations: { ...draft.allocations, [bucket]: value } });
@@ -43,7 +47,7 @@ export function SplitEditor({ totalAmount, draft, check, onChange }: SplitEditor
       <div className="flex flex-col gap-2.5">
         <SplitBar percents={percents} />
         <div className="flex justify-between text-caption text-muted-foreground">
-          <span>₹0</span>
+          <span>{formatPaise(0)}</span>
           <span>{formatINR(totalAmount)}</span>
         </div>
       </div>
@@ -79,7 +83,7 @@ export function SplitEditor({ totalAmount, draft, check, onChange }: SplitEditor
                 </div>
               )}
               <span className="text-2xl font-extrabold tracking-tight">
-                {formatINR(shareOf(totalAmount, percents[bucket]))}
+                {formatPaise(bucketPaise[BUCKETS.indexOf(bucket)]!)}
               </span>
             </div>
             <FieldError message={check.errors[bucket]} />
@@ -92,7 +96,7 @@ export function SplitEditor({ totalAmount, draft, check, onChange }: SplitEditor
                     <label htmlFor={`target-${t.key}`}>{t.name}</label>
                     {readOnly ? (
                       <span className="font-bold">
-                        {Number(t.percent || 0)}% · {formatINR(shareOf(totalAmount, Number(t.percent || 0)))}
+                        {Number(t.percent || 0)}% · {formatPaise(sharePaise(totalPaise, Math.round(Number(t.percent || 0) * 100)))}
                       </span>
                     ) : (
                       <span className="flex items-center gap-2">
@@ -106,7 +110,7 @@ export function SplitEditor({ totalAmount, draft, check, onChange }: SplitEditor
                           aria-invalid={check.errors[t.key] || check.targetsError ? true : undefined}
                           onChange={(e) => setTarget(t.key, e.target.value)}
                         />
-                        <span className="w-20 text-right font-bold">{formatINR(shareOf(totalAmount, Number(t.percent || 0)))}</span>
+                        <span className="w-20 text-right font-bold">{formatPaise(sharePaise(totalPaise, Math.round(Number(t.percent || 0) * 100)))}</span>
                       </span>
                     )}
                   </div>

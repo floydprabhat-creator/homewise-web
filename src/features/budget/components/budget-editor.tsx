@@ -11,12 +11,20 @@ import { formatINR } from '@/lib/format';
 import type { Budget, BudgetAdvice, Category, Recommendation } from '@/types/api';
 import { BUCKETS } from '@/types/constants';
 import { useUpsertBudget } from '../api';
+import { toPaise } from '@/lib/money';
 import { allocationsToNumbers, checkAmount, checkSplit, formatAmountInput, normalizeAmount, type SplitDraft } from '../schemas';
 import { BudgetAmountField } from './budget-amount-step';
 import { BudgetAssistant } from './budget-assistant';
 import { SplitEditor } from './split-editor';
 
 type Initial = { amount: string; split: SplitDraft };
+
+/** Two amounts typed differently (150000, 1,50,000.00) but worth the same; empty only equals empty. */
+function sameAmount(a: string, b: string) {
+  const x = normalizeAmount(a);
+  const y = normalizeAmount(b);
+  return !x || !y ? x === y : toPaise(x) === toPaise(y);
+}
 
 /** The month's budget, or the recommended split when none exists yet; targets are keyed by category ID. */
 function initialValues(budget: Budget | null, recommendation: Recommendation, categories: Category[]): Initial {
@@ -62,8 +70,8 @@ export function BudgetEditor({ month, budget, recommendation, categories, canEdi
 
   const amountError = checkAmount(amount);
   const check = checkSplit(split);
-  // Compared without commas, so typing 150000 over a saved 1,50,000 isn't a change.
-  const amountChanged = normalizeAmount(amount) !== normalizeAmount(initial.amount);
+  // Compared as paise, so typing 150000 over a saved 1,50,000.00 isn't a change.
+  const amountChanged = !sameAmount(amount, initial.amount);
   const dirty = amountChanged || JSON.stringify(split) !== JSON.stringify(initial.split);
 
   if (!canEdit) {

@@ -1,3 +1,4 @@
+import { toPaise } from '@/lib/money';
 import { BUCKETS, type Bucket } from '@/types/constants';
 
 // Mirrors the API's budget rules for instant feedback. The API is the real check.
@@ -58,10 +59,11 @@ export function checkAmount(value: string): string | undefined {
 
 export const normalizeAmount = (value: string) => value.replace(/,/g, '').trim();
 
-/** A valid amount as typed in the field, with Indian grouping: 150000 becomes 1,50,000 and 1250.5 becomes 1,250.50. */
+const amountField = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** A valid amount as typed in the field, with Indian grouping and two decimals: 150000 becomes 1,50,000.00. */
 export function formatAmountInput(value: string | number) {
-  const n = Number(value);
-  if (!Number.isFinite(n)) return String(value);
-  const hasPaise = Math.round(n * 100) % 100 !== 0;
-  return n.toLocaleString('en-IN', { minimumFractionDigits: hasPaise ? 2 : 0, maximumFractionDigits: 2 });
+  const paise = toPaise(value);
+  if (!Number.isFinite(paise)) return String(value);
+  return `${paise < 0 ? '-' : ''}${amountField.format(Math.abs(paise) / 100)}`;
 }

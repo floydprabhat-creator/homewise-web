@@ -30,7 +30,7 @@ export function MonthlyBar({ data }: { data: SpendingReport['byMonth'] }) {
               stroke="var(--muted-foreground)"
               tickLine={false}
               axisLine={false}
-              width={56}
+              width={96}
               tickFormatter={axisLabel}
             />
             <Tooltip

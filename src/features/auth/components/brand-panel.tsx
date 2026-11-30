@@ -3,8 +3,8 @@ import { ProgressBar } from '@/components/ui/progress-bar';
 
 // Illustrative figures for the marketing panel; not real household data.
 const PREVIEW = {
-  spent: '₹31,200',
-  total: '₹60,000',
+  spent: '₹31,200.00',
+  total: '₹60,000.00',
   usedPercent: 52,
   buckets: [
     { label: 'Essentials', percent: 62 },
