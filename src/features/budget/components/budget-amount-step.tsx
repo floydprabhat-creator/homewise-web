@@ -2,17 +2,20 @@
 
 import { AffixInput } from '@/components/ui/affix-input';
 import { FieldError } from '@/components/ui/field-error';
+import { checkAmount, formatAmountInput, MAX_AMOUNT_DIGITS, normalizeAmount } from '../schemas';
 
 type BudgetAmountFieldProps = {
   value: string;
   onChange: (value: string) => void;
   error?: string;
   label?: string;
+  /** Shown while the field is empty; onboarding shows an example, the budget page the saved amount. */
+  placeholder?: string;
   autoFocus?: boolean;
 };
 
 /** The ₹ amount input used by onboarding and the budget page. */
-export function BudgetAmountField({ value, onChange, error, label = 'Monthly budget', autoFocus }: BudgetAmountFieldProps) {
+export function BudgetAmountField({ value, onChange, error, label = 'Monthly budget', placeholder = '60,000', autoFocus }: BudgetAmountFieldProps) {
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor="budget-amount" className="text-caption font-semibold">
@@ -23,13 +26,19 @@ export function BudgetAmountField({ value, onChange, error, label = 'Monthly bud
         prefix="₹"
         emphasis
         inputMode="decimal"
-        placeholder="60,000"
+        placeholder={placeholder}
         autoFocus={autoFocus}
         value={value}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? 'budget-amount-error' : 'budget-amount-hint'}
         onChange={(e) => {
-          if (/^[\d,]*(\.\d{0,2})?$/.test(e.target.value)) onChange(e.target.value);
+          const next = e.target.value;
+          const integerDigits = next.replace(/,/g, '').split('.')[0]!.length;
+          if (/^[\d,]*(\.\d{0,2})?$/.test(next) && integerDigits <= MAX_AMOUNT_DIGITS) onChange(next);
+        }}
+        // A valid amount is tidied into Indian grouping when the field loses focus.
+        onBlur={() => {
+          if (value.trim() && !checkAmount(value)) onChange(formatAmountInput(normalizeAmount(value)));
         }}
       />
       {error ? (
