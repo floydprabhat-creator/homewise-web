@@ -7,6 +7,7 @@ import { formatDate, formatINR } from '@/lib/format';
 import type { Occurrence } from '@/types/api';
 import { FREQUENCY_LABELS, type DisplayStatus } from '@/types/constants';
 import { BillIcon } from './bill-icon';
+import { payerName } from '../payer';
 import { StatusBadge } from './status-badge';
 
 const GROUPS: { status: DisplayStatus; title: string; color: string }[] = [
@@ -77,7 +78,9 @@ type BillRowProps = {
 
 function BillRow({ occurrence: o, viewer, selected, onSelect, onUndo }: BillRowProps) {
   const paid = o.status === 'PAID';
-  const person = paid ? (o.paidBy?.name ?? 'Former member') : o.responsibleName;
+  const person = paid ? payerName(o.paidBy) : o.responsibleName;
+  // Initials come from the plain name, not from the "(former member)" wording.
+  const avatarName = paid ? (o.paidBy?.name ?? 'Former member') : o.responsibleName;
   const personId = paid ? o.paidBy?.id : o.responsibleUserId;
   const personLabel = paid ? 'Paid by' : o.isAssignedToHead ? 'Head' : 'Responsible';
 
@@ -98,7 +101,7 @@ function BillRow({ occurrence: o, viewer, selected, onSelect, onUndo }: BillRowP
         <span className="text-caption text-muted-foreground">{occurrenceMeta(o)}</span>
       </div>
       <div className="flex flex-[0_1_180px] items-center gap-2">
-        <MemberAvatar userId={personId} name={person} className="size-7 text-[11px] font-extrabold" />
+        <MemberAvatar userId={personId} name={avatarName} className="size-7 text-[11px] font-extrabold" />
         <div className="flex min-w-0 flex-col">
           <span className="truncate text-caption font-semibold">
             {person}

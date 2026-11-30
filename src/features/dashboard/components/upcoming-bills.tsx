@@ -5,11 +5,12 @@ import { Button } from '@/components/ui/button';
 import { BillIcon } from '@/features/bills/components/bill-icon';
 import { canPay, type Viewer } from '@/features/bills/components/bill-list';
 import { StatusBadge } from '@/features/bills/components/status-badge';
+import { payerName } from '@/features/bills/payer';
 import { formatDate, formatINR } from '@/lib/format';
 import type { Occurrence } from '@/types/api';
 
 function meta(o: Occurrence, viewer: Viewer) {
-  if (o.status === 'PAID') return `Paid ${o.paidAt ? formatDate(o.paidAt) : ''} · ${o.paidBy?.name ?? 'Former member'}`;
+  if (o.status === 'PAID') return `Paid ${o.paidAt ? formatDate(o.paidAt) : ''} · ${payerName(o.paidBy)}`;
   const due = o.displayStatus === 'OVERDUE' ? `Was due ${formatDate(o.dueDate)}` : `Due ${formatDate(o.dueDate)}`;
   const who = o.responsibleUserId === viewer.userId ? 'You pay' : `${o.responsibleName} pays`;
   return `${due} · ${who}${o.bill.amountType === 'VARIABLE' ? ' · estimate' : ''}`;
