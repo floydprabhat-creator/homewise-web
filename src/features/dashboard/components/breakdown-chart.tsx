@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { cn } from '@/lib/cn';
 import { formatINR } from '@/lib/format';
+import { centerAmountFontSize } from '../center-amount';
 import type { DashboardResponse } from '@/types/api';
 import { BUCKET_INFO, type Bucket } from '@/types/constants';
 
@@ -44,6 +45,7 @@ export function BreakdownChart({ breakdown, spent }: BreakdownChartProps) {
   const focusRow = focus ? breakdown.find((b) => b.bucket === focus) : null;
   const categories = breakdown.find((b) => b.bucket === selected)?.categories ?? [];
   const maxCategory = Math.max(...categories.map((c) => Number(c.spent)), 1);
+  const centerText = formatINR(focusRow ? focusRow.spent : spent);
   const summary = breakdown.map((b) => `${BUCKET_INFO[b.bucket].label} ${Math.round(share(b.spent))}%`).join(', ');
 
   return (
@@ -70,7 +72,9 @@ export function BreakdownChart({ breakdown, spent }: BreakdownChartProps) {
             </g>
           </svg>
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-0.5 text-center">
-            <span className="text-xl font-extrabold">{formatINR(focusRow ? focusRow.spent : spent)}</span>
+            <span className="font-extrabold whitespace-nowrap" style={{ fontSize: centerAmountFontSize(centerText) }}>
+              {centerText}
+            </span>
             <span className="text-xs text-muted-foreground">
               {focusRow ? `${BUCKET_INFO[focusRow.bucket].label} · ${Math.round(share(focusRow.spent))}%` : 'spent'}
             </span>
