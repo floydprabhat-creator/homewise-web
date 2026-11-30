@@ -21,6 +21,7 @@ import { canPay, type Viewer } from './bill-list';
 import { PayForm } from './pay-dialog';
 import { StatusBadge } from './status-badge';
 import { moneyText } from '@/lib/money';
+import { cleanAmountInput } from '@/lib/amount-input';
 
 type OccurrenceDetailProps = {
   occurrence: Occurrence;
@@ -199,7 +200,7 @@ function AmountDue({ occurrence: o }: { occurrence: Occurrence }) {
       <label htmlFor={`amount-due-${o.id}`} className="text-caption font-semibold">
         Amount due this time
       </label>
-      <AffixInput id={`amount-due-${o.id}`} prefix="₹" inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} />
+      <AffixInput id={`amount-due-${o.id}`} prefix="₹" inputMode="decimal" value={value} onChange={(e) => setValue(cleanAmountInput(e.target.value))} />
       <FieldError message={update.isError ? apiErrorMessage(update.error) : undefined} />
       <div className="flex gap-2">
         <Button variant="secondary" size="sm" onClick={() => setEditing(false)}>

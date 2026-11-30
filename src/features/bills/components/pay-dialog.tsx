@@ -19,6 +19,7 @@ import { BUCKET_INFO } from '@/types/constants';
 import { usePayOccurrence } from '../api';
 import { payFormSchema, type PayFormInput, type PayFormValues } from '../schemas';
 import { moneyText } from '@/lib/money';
+import { amountField } from '@/lib/amount-input';
 
 const FIELDS = ['paidAmount', 'paidAt'] as const;
 
@@ -74,7 +75,7 @@ export function PayForm({ occurrence, onPaid, onCancel }: PayFormProps) {
         error={errors.paidAmount?.message}
       >
         {(fieldControl) => (
-          <AffixInput {...fieldControl} prefix="₹" emphasis inputMode="decimal" autoFocus {...register('paidAmount')} />
+          <AffixInput {...fieldControl} prefix="₹" emphasis inputMode="decimal" autoFocus {...amountField(register('paidAmount'))} />
         )}
       </Field>
 
