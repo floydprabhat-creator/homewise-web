@@ -11,7 +11,7 @@ import { formatINR } from '@/lib/format';
 import type { Budget, BudgetAdvice, Category, Recommendation } from '@/types/api';
 import { BUCKETS } from '@/types/constants';
 import { useUpsertBudget } from '../api';
-import { allocationsToNumbers, checkAmount, checkSplit, normalizeAmount, type SplitDraft } from '../schemas';
+import { allocationsToNumbers, checkAmount, checkSplit, formatAmountInput, normalizeAmount, type SplitDraft } from '../schemas';
 import { BudgetAmountField } from './budget-amount-step';
 import { BudgetAssistant } from './budget-assistant';
 import { SplitEditor } from './split-editor';
@@ -22,7 +22,7 @@ type Initial = { amount: string; split: SplitDraft };
 function initialValues(budget: Budget | null, recommendation: Recommendation, categories: Category[]): Initial {
   if (budget) {
     return {
-      amount: String(Number(budget.totalAmount)),
+      amount: formatAmountInput(budget.totalAmount),
       split: {
         allocations: Object.fromEntries(BUCKETS.map((b) => [b, String(budget.allocations[b])])) as SplitDraft['allocations'],
         targets: budget.targets.map((t) => ({ key: t.categoryId, name: t.name, percent: String(t.percent) })),
@@ -62,7 +62,9 @@ export function BudgetEditor({ month, budget, recommendation, categories, canEdi
 
   const amountError = checkAmount(amount);
   const check = checkSplit(split);
-  const dirty = amount !== initial.amount || JSON.stringify(split) !== JSON.stringify(initial.split);
+  // Compared without commas, so typing 150000 over a saved 1,50,000 isn't a change.
+  const amountChanged = normalizeAmount(amount) !== normalizeAmount(initial.amount);
+  const dirty = amountChanged || JSON.stringify(split) !== JSON.stringify(initial.split);
 
   if (!canEdit) {
     if (!budget) {
@@ -124,7 +126,8 @@ export function BudgetEditor({ month, budget, recommendation, categories, canEdi
             setAmount(v);
             setSaved(false);
           }}
-          error={showErrors ? amountError : undefined}
+          placeholder={initial.amount || undefined}
+          error={showErrors || amountChanged ? amountError : undefined}
         />
       </div>
       {ai?.enabled && (
@@ -170,7 +173,7 @@ export function BudgetEditor({ month, budget, recommendation, categories, canEdi
         >
           Discard changes
         </Button>
-        <Button size="lg" disabled={!dirty || !check.valid} loading={upsert.isPending} onClick={save}>
+        <Button size="lg" disabled={!dirty || !check.valid || Boolean(amountError)} loading={upsert.isPending} onClick={save}>
           Save budget
         </Button>
       </div>

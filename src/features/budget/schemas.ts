@@ -44,12 +44,24 @@ export const allocationsToNumbers = (a: Record<Bucket, string>) =>
   Object.fromEntries(BUCKETS.map((b) => [b, Number(a[b] || 0)])) as Record<Bucket, number>;
 
 /** Accepts "", "1250" or "1250.50" with a positive value. */
+/** The API takes up to 10 digits before the decimal point. */
+export const MAX_AMOUNT_DIGITS = 10;
+
 export function checkAmount(value: string): string | undefined {
   const v = value.replace(/,/g, '').trim();
   if (!v) return 'Enter your monthly budget';
+  if (/^\d+(\.\d*)?$/.test(v) && v.split('.')[0]!.length > MAX_AMOUNT_DIGITS) return `Amount can have up to ${MAX_AMOUNT_DIGITS} digits`;
   if (!/^\d{1,10}(\.\d{1,2})?$/.test(v)) return 'Enter an amount with up to 2 decimals';
   if (Number(v) <= 0) return 'Amount must be greater than zero';
   return undefined;
 }
 
 export const normalizeAmount = (value: string) => value.replace(/,/g, '').trim();
+
+/** A valid amount as typed in the field, with Indian grouping: 150000 becomes 1,50,000 and 1250.5 becomes 1,250.50. */
+export function formatAmountInput(value: string | number) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return String(value);
+  const hasPaise = Math.round(n * 100) % 100 !== 0;
+  return n.toLocaleString('en-IN', { minimumFractionDigits: hasPaise ? 2 : 0, maximumFractionDigits: 2 });
+}

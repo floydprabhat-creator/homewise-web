@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkAmount, checkSplit, normalizeAmount, type SplitDraft } from './schemas';
+import { checkAmount, checkSplit, formatAmountInput, normalizeAmount, type SplitDraft } from './schemas';
 
 describe('checkAmount (monthly budget)', () => {
   it('accepts whole rupees, paise and Indian grouping', () => {
@@ -20,13 +20,32 @@ describe('checkAmount (monthly budget)', () => {
     expect(checkAmount('100000000000000000000')).toBeDefined();
   });
 
-  // BUG-022: too many digits gets the "2 decimals" message. Remove `.fails` once it has its own wording.
-  it.fails('explains that too many digits is the problem', () => {
-    expect(checkAmount('12345678901')).not.toMatch(/decimals/i);
+  it('explains that too many digits is the problem, not decimals (BUG-022)', () => {
+    expect(checkAmount('12345678901')).toBe('Amount can have up to 10 digits');
+    expect(checkAmount('100000000000000000000')).toBe('Amount can have up to 10 digits');
+    expect(checkAmount('1,23,45,67,890')).toBeUndefined();
+    expect(checkAmount('10.999')).toMatch(/decimals/i);
   });
 
   it('normalizeAmount strips commas and spaces', () => {
     expect(normalizeAmount(' 1,00,000.50 ')).toBe('100000.50');
+  });
+});
+
+describe('formatAmountInput', () => {
+  it('groups in the Indian style and keeps paise only when there are some (BUG-033)', () => {
+    expect(formatAmountInput('150000')).toBe('1,50,000');
+    expect(formatAmountInput('100000.50')).toBe('1,00,000.50');
+    expect(formatAmountInput('1250.5')).toBe('1,250.50');
+    expect(formatAmountInput('100.00')).toBe('100');
+    expect(formatAmountInput(9999999999)).toBe('9,99,99,99,999');
+  });
+
+  it('round-trips through normalizeAmount and checkAmount', () => {
+    for (const v of ['60000', '150000.5', '9999999999']) {
+      expect(checkAmount(formatAmountInput(v))).toBeUndefined();
+      expect(Number(normalizeAmount(formatAmountInput(v)))).toBe(Number(v));
+    }
   });
 });
 

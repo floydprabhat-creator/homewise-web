@@ -67,6 +67,7 @@ export function SplitEditor({ totalAmount, draft, check, onChange }: SplitEditor
                   </label>
                   <AffixInput
                     id={`split-${bucket}`}
+                    aria-label={`${BUCKET_INFO[bucket].label} share`}
                     inputMode="decimal"
                     suffix="%"
                     emphasis
