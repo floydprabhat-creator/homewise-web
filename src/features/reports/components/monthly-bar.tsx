@@ -2,6 +2,7 @@
 
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { formatINR, formatMonth } from '@/lib/format';
+import { axisLabel } from '../chart-format';
 import type { SpendingReport } from '@/types/api';
 import { BUCKET_INFO, BUCKETS } from '@/types/constants';
 
@@ -9,9 +10,6 @@ const COLOR = { ESSENTIALS: 'var(--bucket-essentials)', LIFESTYLE: 'var(--bucket
 
 const shortMonth = (month: string) =>
   new Intl.DateTimeFormat('en-IN', { month: 'short', timeZone: 'UTC' }).format(new Date(`${month}-01T00:00:00Z`));
-
-/** ₹350, ₹1k, ₹1.5k: one decimal below 10k so neighbouring ticks never read the same. */
-const axisLabel = (v: number) => (v >= 1000 ? `₹${+(v / 1000).toFixed(v < 10_000 ? 1 : 0)}k` : `₹${v}`);
 
 /** Stacked bars: one per month, split by bucket. */
 export function MonthlyBar({ data }: { data: SpendingReport['byMonth'] }) {
