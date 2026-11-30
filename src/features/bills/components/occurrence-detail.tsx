@@ -16,6 +16,7 @@ import { apiErrorMessage } from '@/lib/form-errors';
 import { formatDate, formatINR, formatLongDate } from '@/lib/format';
 import type { FailedFile, Member, Occurrence } from '@/types/api';
 import { useOccurrences, useUnpayOccurrence, useUpdateOccurrence } from '../api';
+import { payerName } from '../payer';
 import { canPay, type Viewer } from './bill-list';
 import { PayForm } from './pay-dialog';
 import { StatusBadge } from './status-badge';
@@ -73,7 +74,7 @@ function PaidSummary({ occurrence: o, viewer }: { occurrence: Occurrence; viewer
         <dt className="text-muted-foreground">Paid on</dt>
         <dd>{o.paidAt ? formatLongDate(o.paidAt) : '—'}</dd>
         <dt className="text-muted-foreground">Paid by</dt>
-        <dd>{o.paidBy?.name ?? 'Former member'}</dd>
+        <dd>{payerName(o.paidBy)}</dd>
         {o.paidAmount && o.paidAmount !== o.amountDue && (
           <>
             <dt className="text-muted-foreground">Amount due</dt>

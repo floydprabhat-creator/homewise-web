@@ -176,7 +176,8 @@ export type Occurrence = {
   status: OccurrenceStatus;
   paidAmount: string | null;
   paidAt: string | null;
-  paidBy: { id: string; name: string } | null;
+  /** Null for an unpaid occurrence; isFormerMember is set once the payer has left the household. */
+  paidBy: { id: string; name: string; isFormerMember: boolean } | null;
   bill: {
     id: string;
     name: string;
