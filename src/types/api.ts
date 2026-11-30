@@ -276,3 +276,13 @@ export type BudgetAdvice = {
   /** The answer to the latest change request, if there was one. */
   reply: string | null;
 };
+
+/** GET /reports/spending: spending for a range of months, grouped three ways. */
+export type SpendingReport = {
+  from: string;
+  to: string;
+  byMember: { userId: string; name: string; isFormerMember: boolean; spent: string }[];
+  byCategory: { categoryId: string; name: string; bucket: Bucket; spent: string }[];
+  /** One entry per month in the range (zero-filled), with the spend of each bucket. */
+  byMonth: ({ month: string } & Record<Bucket, string>)[];
+};

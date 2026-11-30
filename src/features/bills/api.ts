@@ -37,6 +37,7 @@ function useInvalidateBills() {
     queryClient.invalidateQueries({ queryKey: queryKeys.billsAll });
     queryClient.invalidateQueries({ queryKey: queryKeys.occurrencesAll });
     queryClient.invalidateQueries({ queryKey: queryKeys.dashboard });
+    queryClient.invalidateQueries({ queryKey: queryKeys.reports });
   };
 }
 

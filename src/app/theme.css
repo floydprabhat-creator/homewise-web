@@ -45,6 +45,15 @@
   --bucket-essentials: #5f259f;
   --bucket-lifestyle: #b48be6;
   --bucket-savings: #1e7b3c;
+
+  /* Categorical palette for pie slices (members, categories). */
+  --chart-1: #5f259f;
+  --chart-2: #2a7fb8;
+  --chart-3: #1e7b3c;
+  --chart-4: #e08a00;
+  --chart-5: #c2417c;
+  --chart-6: #00897b;
+  --chart-other: #8e8496;
 }
 
 :root[data-theme='dark'] {
@@ -85,4 +94,12 @@
   --bucket-essentials: #9b6bd6;
   --bucket-lifestyle: #d7bff5;
   --bucket-savings: #4cc07e;
+
+  --chart-1: #9b6bd6;
+  --chart-2: #5ab0e8;
+  --chart-3: #4cc07e;
+  --chart-4: #f5a524;
+  --chart-5: #e77bb0;
+  --chart-6: #4fc9bb;
+  --chart-other: #7f7787;
 }
