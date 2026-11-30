@@ -1,6 +1,7 @@
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { cn } from '@/lib/cn';
 import { formatINR } from '@/lib/format';
+import { targetProgressLabel } from '@/lib/progress';
 import type { BudgetUsage } from '@/types/api';
 import { BUCKET_INFO } from '@/types/constants';
 
@@ -29,7 +30,7 @@ export function SavingsTargets({ usage }: SavingsTargetsProps) {
           <span className="text-[22px] font-extrabold">
             {formatINR(savings.spent)} <span className="text-sm font-medium text-muted-foreground">of {formatINR(savings.limit)}</span>
           </span>
-          <ProgressBar value={savings.percentOfQuota ?? 0} tone="success" label="Savings share reached" />
+          <ProgressBar value={savings.percentOfQuota ?? 0} tone="success" label="Savings share used" />
           <span className="text-caption text-muted-foreground">
             {savings.percentOfQuota === null ? 'No savings share this month' : `${Math.round(savings.percentOfQuota)}% of the savings share`}
           </span>
@@ -47,7 +48,7 @@ export function SavingsTargets({ usage }: SavingsTargetsProps) {
             <ProgressBar
               value={t.targetPercent > 0 ? (t.actualPercent / t.targetPercent) * 100 : 0}
               tone="success"
-              label={`${t.categoryName} target reached`}
+              label={targetProgressLabel(t)}
             />
           </div>
         ))

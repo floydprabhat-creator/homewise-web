@@ -102,7 +102,7 @@ export function ProfileDetails({ session }: { session: Session }) {
             setSaved(false);
           }}
         />
-        <FormField id="profile-email" label="Email" value={user.email} readOnly hint="Used to log in; it can't be changed" className="read-only:bg-neutral read-only:text-muted-foreground" />
+        <FormField id="profile-email" type="email" label="Email" value={user.email} readOnly hint="Used to log in; it can't be changed" className="read-only:bg-neutral read-only:text-muted-foreground" />
         {saved && name.trim() === user.name && (
           <Alert tone="success" icon={Check}>
             Name saved.

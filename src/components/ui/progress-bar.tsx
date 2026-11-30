@@ -1,4 +1,5 @@
 import { cn } from '@/lib/cn';
+import { progressAria } from '@/lib/progress';
 
 const tones = {
   primary: 'bg-bucket-essentials',
@@ -22,6 +23,7 @@ type ProgressBarProps = {
 
 export function ProgressBar({ value, tone = 'primary', label, className }: ProgressBarProps) {
   const clamped = Math.min(100, Math.max(0, value));
+  const aria = progressAria(value);
 
   return (
     <div
@@ -29,7 +31,8 @@ export function ProgressBar({ value, tone = 'primary', label, className }: Progr
       aria-label={label}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-valuenow={Math.round(value)}
+      aria-valuenow={aria.now}
+      aria-valuetext={aria.text}
       className={cn('h-2 w-full overflow-hidden rounded-full', tone === 'inverse' ? 'bg-white/18' : tone === 'success' ? 'bg-success-subtle' : 'bg-track', className)}
     >
       <div className={cn('h-full rounded-full', tones[tone])} style={{ width: `${clamped}%` }} />
