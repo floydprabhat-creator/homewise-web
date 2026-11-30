@@ -146,6 +146,8 @@ export function PasswordForm({ email }: { email: string }) {
           label="New password"
           aside="At least 8 characters"
           autoComplete="new-password"
+          minLength={8}
+          maxLength={128}
           value={values.newPassword}
           error={errors.newPassword}
           onChange={set('newPassword')}
@@ -154,6 +156,8 @@ export function PasswordForm({ email }: { email: string }) {
           id="confirm-password"
           label="Confirm new password"
           autoComplete="new-password"
+          minLength={8}
+          maxLength={128}
           value={values.confirm}
           error={errors.confirm}
           onChange={set('confirm')}
